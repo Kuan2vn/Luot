@@ -228,8 +228,8 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
     float[] k = chay && !chamGan && !moiSang ? nhat.doKhung() : null;
     if (k != null) {
       // Nhịp thay đổi thì theo chỗ dày khung nhất đã gặp, đoạn thưa khung không kéo màn hình xuống rồi lại lên.
-      if (caoVideo == 0 || k[2] > caoVideo * 1.03f) { doiNhip |= caoVideo > 0; caoVideo = k[2]; }
-      doiNhip |= k[1] == 0;
+      doiNhip |= k[1] == 0 || caoVideo > 0 && Math.abs(k[2] - caoVideo) > caoVideo * .03f;
+      if (k[2] > caoVideo * 1.0005f) caoVideo = k[2];
     }
     float fps = caoVideo > 0 ? caoVideo : f != null && f.frameRate > 0 ? f.frameRate : 0;
     // Nhịp đều thì bộ phát tự báo cho màn hình. Nhịp thay đổi thì nó chỉ biết mức trung bình ghi trong tệp, nên tự báo mức cao nhất.
@@ -544,7 +544,7 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
   /** Đo lần giữ và lần thả tay gần nhất, xem NhatHinh.tinh; null nếu chưa có. */
   int[] soGiu, soTha;
   int soThaGiu = -1;
-  private final Runnable doThaGiu = () -> { capNhatPhien(); soThaGiu = nhat.dungNhat(); nhat.videoMoi(); Log.i(LOG, "tha giu: dung " + soThaGiu + " ms"); };
+  private final Runnable doThaGiu = () -> { capNhatPhien(); soThaGiu = nhat.dungNhat(); Log.i(LOG, "tha giu: dung " + soThaGiu + " ms"); };
   private final Runnable doTha = () -> { if (!may.getPlayWhenReady()) return; soTha = nhat.tinh(tocDo); Log.i(LOG, "tha tay: " + java.util.Arrays.toString(soTha)); };
   /** Chip không giải được video này: tạm dùng phần mềm, sang video khác thì thôi. */
   private boolean tamSW;

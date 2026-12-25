@@ -42,9 +42,14 @@ final class NhatHinh {
 
   private static final float[] CHUAN = {23.976f, 24, 25, 29.97f, 30, 48, 50, 59.94f, 60, 90, 119.88f, 120};
 
-  private int dauVideo;
+  private final long[] vaoUs = new long[256];
+  private int soVao, dauVideo;
+
+  /** Mọi khung đọc từ tệp, theo thứ tự giải mã, kể cả khung sau đó bị bỏ vì máy không kịp: máy chậm vẫn đo đúng nhịp của video. */
+  synchronized void vao(long us) { vaoUs[soVao++ & 255] = us; }
+
   /** Sang video khác: không tính các khung của video trước. */
-  synchronized void videoMoi() { dauVideo = n; }
+  synchronized void videoMoi() { dauVideo = soVao; }
 
   /** Mức chuẩn thấp nhất đủ cho f khung mỗi giây. */
   static float chuan(float f) {
@@ -55,14 +60,21 @@ final class NhatHinh {
     return f;
   }
 
-  /** Đo từ các khung vừa hiện: {khung mỗi giây, 1 nếu nhịp đều và 0 nếu thay đổi, chỗ dày khung nhất đạt bao nhiêu}. null là chưa đủ khung liền nhau. */
+  /** Đo quanh chỗ đang xem: {khung mỗi giây, 1 nếu nhịp đều và 0 nếu thay đổi, chỗ dày khung nhất đạt bao nhiêu}. null là chưa đủ khung liền nhau. */
   synchronized float[] doKhung() {
-    long[] x = new long[144];
-    int so = 0, vua = 0;
+    long[] t = new long[152], x = new long[144];
+    int co = 0, so = 0, vua = 0;
     long het = 0, dem = 0;
-    for (int i = n - 1; i > dauVideo && i > n - N && so < x.length; i--) {
-      long k = phim[i % N] - phim[(i - 1) % N];
-      if (k <= 0 || k > 500_000) break; // vừa tua
+    for (int i = soVao - 1; i >= dauVideo && i > soVao - 256 && co < t.length; i--) {
+      if (co > 0 && Math.abs(vaoUs[i & 255] - vaoUs[i + 1 & 255]) > 1_500_000) break; // vừa tua
+      t[co++] = vaoUs[i & 255];
+    }
+    java.util.Arrays.sort(t, 0, co);
+    // Mấy khung xa nhất tới trước các khung nằm giữa chúng, chưa tính được
+    for (int i = co - 7; i > 0 && so < x.length; i--) {
+      long k = t[i] - t[i - 1];
+      if (k == 0) continue; // tua lại chỗ vừa đọc
+      if (k > 500_000) break;
       x[so++] = k; het += k;
     }
     if (so < 24) return null;

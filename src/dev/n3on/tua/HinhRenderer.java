@@ -84,6 +84,7 @@ final class HinhRenderer extends MediaCodecVideoRenderer {
   }
 
   @Override protected boolean shouldDiscardDecoderInputBuffer(DecoderInputBuffer b) {
+    nhat.vao(b.timeUs);
     if (kieu != 0 && b.data != null && !b.notDependedOn() && !b.isKeyFrame() && !b.isEncrypted()) {
       java.nio.ByteBuffer d = b.data.duplicate();
       d.flip();
