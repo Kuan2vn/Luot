@@ -1,0 +1,7 @@
+build/
+lib/
+*.keystore
+*.pass
+build-ffmpeg/
+goi-phong/
+build.local.ps1

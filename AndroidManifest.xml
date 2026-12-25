@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.n3on.tua" android:versionCode="22" android:versionName="0.7.6">
+  <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+  <queries><package android:name="org.jellyfin.mobile"/></queries>
+  <application android:label="@string/app" android:icon="@mipmap/ic" android:theme="@style/Nen" android:usesCleartextTraffic="true" android:largeHeap="true" android:allowBackup="false" android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name=".PhatActivity" android:exported="true" android:theme="@style/Phat" android:supportsPictureInPicture="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density|uiMode">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="http"/><data android:scheme="https"/><data android:scheme="content"/><data android:scheme="file"/><data android:mimeType="video/*"/></intent-filter>
+      <!-- Máy tính bảng Android 16 mặc định bỏ qua lệnh xoay của app -->
+      <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true"/>
+    </activity>
+    <activity android:name=".CaiDatActivity" android:exported="true" android:label="Cài đặt Lướt">
+      <intent-filter><action android:name="android.intent.action.APPLICATION_PREFERENCES"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </activity>
+    <activity android:name=".AnhActivity" android:exported="false"/>
+    <activity android:name=".VeActivity" android:exported="false" android:noHistory="true" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <service android:name=".NenService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+  </application>
+</manifest>
