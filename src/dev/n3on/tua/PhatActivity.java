@@ -1715,7 +1715,7 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
     if (dangTua) return;
     tay.removeCallbacks(doTha);
     dangTua = true;
-    tuaTu = tuaToi = may.getCurrentPosition();
+    tuaTu = tuaToi = keoMs = may.getCurrentPosition();
     demKeo.batDau(SystemClock.elapsedRealtime());
     hienMs = guiMs = tuaTu;
     choHinh = false;
@@ -1725,7 +1725,7 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
   private final MocKhoa mocKhoa = new MocKhoa();
   private final DiemKeo diemKeo = new DiemKeo();
   /** hienMs: khung đang hiện, guiMs: khung vừa yêu cầu. */
-  private long hienMs, guiMs, tuaGui;
+  private long hienMs, guiMs, tuaGui, keoMs;
   private boolean choHinh;
   /** Mạng chậm, hình mãi chưa tới: không đứng chờ, đi tiếp tới chỗ ngón tay. */
   private final Runnable keoTre = () -> { if (dangTua && choHinh) { choHinh = false; hienMs = guiMs; guiKeo(); } };
@@ -1767,6 +1767,8 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
     long dai = may.getDuration();
     if (dai == C.TIME_UNSET) return;
     ms = Math.max(0, Math.min(dai - 50, ms));
+    keoMs = ms; // thanh đi sát ngón tay, kể cả khi chưa đủ một khung để đổi hình
+    thanh.invalidate();
     if (Math.abs(ms - tuaToi) < 1000 / khungGiay * .5f) return;
     tuaToi = ms;
     if (may.getVideoFormat() == null) may.seekTo(ms); // chỉ có tiếng: không có hình để chờ
@@ -2328,6 +2330,11 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
       @Override public void toi(long ms) { tuaDen(ms); }
       @Override public void xong() { hetTua(); }
     };
+    thanh.nguon = new ThanhTua.Nguon() {
+      @Override public long ms() { return dangTua ? keoMs : may == null ? -1 : may.getCurrentPosition(); }
+      @Override public float tocDo() { return dangTua || may == null || !may.isPlaying() ? 0 : may.getPlaybackParameters().speed; }
+      @Override public boolean keo() { return dangTua; }
+    };
     dieuKhien.them("tai", oGio);
     dieuKhien.them("thanh", thanh);
     lop.addView(dieuKhien, new FrameLayout.LayoutParams(-1, -1));
@@ -2562,6 +2569,7 @@ public final class PhatActivity extends Activity implements CuChi.Nghe, Player.L
     if (h && !hien && nutGd != null) { int n = dat.so("vuotGd", 0); nutGd.goiY(n == 0 ? 3 : n < 4 ? 1 : 0); }
     hien = h;
     if (h) {
+      if (dieuKhien.getVisibility() != View.VISIBLE) thanh.datNgay();
       dieuKhien.setVisibility(View.VISIBLE);
       if (may != null) capNhatThoiGian(may.getCurrentPosition());
     }
